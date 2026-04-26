@@ -19,17 +19,17 @@ import (
 // (via OutlierInflation), reducing the Kalman gain for that update.
 
 const (
-	dt        = 0.05 // 50 ms sampling period
+	dt        = 0.1 // 100 ms sampling period
 	steps     = 80
-	trueV     = -20.0 // cm/s (negative means distance is decreasing)
+	trueV     = -15.0 // cm/s (negative means distance is decreasing)
 	trueStart = 120.0 // cm
 	// Initial covariance (variances): represent your uncertainty about the initial state.
 	// - initPosVar unit: cm^2, sqrt(initPosVar) is the initial position std-dev (cm)
 	// - initVelVar unit: (cm/s)^2, sqrt(initVelVar) is the initial velocity std-dev (cm/s)
 	initPosVar     = 200.0
 	initVelVar     = 2000.0
-	sigmaZ         = 3.0   // cm, measurement noise std-dev
-	sigmaA         = 150.0 // cm/s^2, process noise std-dev (acceleration)
+	sigmaZ         = 5.0   // cm, measurement noise std-dev
+	sigmaA         = 20.0 // cm/s^2, process noise std-dev (acceleration)
 	gateNSigma     = 3.5   // typical values: 3~4
 	spikeProb      = 0.06  // spike probability
 	zeroProb       = 0.04  // probability of reading zero (e.g. missed echo)
