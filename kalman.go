@@ -41,11 +41,11 @@ import (
 //
 // Naming
 //
-// The type name is kept as Kalman1D even though the internal state is 2D
+// The type name is kept as Filter even though the internal state is 2D
 // (position+velocity). "1D" refers to the 1D tracked quantity (distance).
 //
-// Kalman1D implements a 1D constant-velocity Kalman filter.
-type Kalman1D struct {
+// Filter implements a 1D constant-velocity Kalman filter.
+type Filter struct {
 	// x is the internal state: [position, velocity].
 	x [2]float64
 
@@ -123,7 +123,7 @@ func DefaultConfig() *Config {
 //
 // Any non-finite values are sanitized. Variances are clamped to >= 0.
 // OutlierInflation is clamped to >= 1.
-func NewFilter(cfg *Config) *Kalman1D {
+func NewFilter(cfg *Config) *Filter {
 	initPosVar := cfg.InitPosVar
 	initVelVar := cfg.InitVelVar
 	if initPosVar < 0 {
@@ -138,7 +138,7 @@ func NewFilter(cfg *Config) *Kalman1D {
 		outlierInflation = 1
 	}
 
-	k := &Kalman1D{
+	k := &Filter{
 		x:                [2]float64{cfg.InitX, cfg.InitV},
 		P:                [2][2]float64{{initPosVar, 0}, {0, initVelVar}},
 		sigmaA:           clampNonNegFinite(cfg.SigmaA),
@@ -152,7 +152,7 @@ func NewFilter(cfg *Config) *Kalman1D {
 // SetOutlierInflation sets the inflation factor applied to measurement noise R when gated.
 //
 // factor should be >= 1 (typical 10~1000). Values < 1 are treated as 1.
-func (k *Kalman1D) SetOutlierInflation(factor float64) {
+func (k *Filter) SetOutlierInflation(factor float64) {
 	if !(factor >= 1) || math.IsNaN(factor) || math.IsInf(factor, 0) {
 		factor = 1
 	}
@@ -162,7 +162,7 @@ func (k *Kalman1D) SetOutlierInflation(factor float64) {
 // Reset sets the filter state and covariance.
 //
 // initPosVar and initVelVar are variances and must be >= 0 (negative values are clamped to 0).
-func (k *Kalman1D) Reset(initX, initV, initPosVar, initVelVar float64) {
+func (k *Filter) Reset(initX, initV, initPosVar, initVelVar float64) {
 	if initPosVar < 0 {
 		initPosVar = 0
 	}
@@ -174,7 +174,7 @@ func (k *Kalman1D) Reset(initX, initV, initPosVar, initVelVar float64) {
 }
 
 // predict runs the model prediction step with timestep dt (seconds).
-func (k *Kalman1D) predict(dt float64) {
+func (k *Filter) predict(dt float64) {
 	if dt <= 0 || math.IsNaN(dt) || math.IsInf(dt, 0) {
 		return
 	}
@@ -238,7 +238,7 @@ func (k *Kalman1D) predict(dt float64) {
 //
 // - If dt is non-positive or not finite, the prediction step is skipped.
 // - If z is NaN/Inf, the measurement update is skipped.
-func (k *Kalman1D) Update(z float64, dt float64) float64 {
+func (k *Filter) Update(z float64, dt float64) float64 {
 	k.predict(dt)
 
 	if math.IsNaN(z) || math.IsInf(z, 0) {
